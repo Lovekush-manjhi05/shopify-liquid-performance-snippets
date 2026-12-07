@@ -1,0 +1,31 @@
+{%- comment -%}
+  Zero-CLS Responsive Media Picture Helper (OS 2.0 Liquid)
+  Outputs explicit intrinsic width/height and priority fetch hints so LCP hero
+  and product cards never trigger Cumulative Layout Shift (CLS).
+  Maintained by LW Era — https://lwera.com/services/shopify-store-design-development/
+{%- endcomment -%}
+
+{%- liquid
+  assign fetch_prio = priority | default: 'auto'
+  assign img_loading = 'lazy'
+  if fetch_prio == 'high'
+    assign img_loading = 'eager'
+  endif
+  assign img_widths = widths | default: '360, 540, 720, 900, 1200'
+-%}
+
+{%- if image != blank -%}
+  {{
+    image
+    | image_url: width: 1200
+    | image_tag:
+      loading: img_loading,
+      fetchpriority: fetch_prio,
+      widths: img_widths,
+      sizes: sizes | default: '(min-width: 990px) 50vw, 100vw',
+      alt: alt | default: image.alt | escape,
+      width: image.width,
+      height: image.height,
+      class: class | default: 'lw-media-img'
+  }}
+{%- endif -%}

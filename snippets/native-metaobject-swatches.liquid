@@ -1,0 +1,33 @@
+{%- comment -%}
+  Native Metaobject Shade / Color Swatches (Zero Third-Party App JS)
+  Reads swatch color & pattern from Shopify Metaobjects (`shopify--color-pattern`)
+  or product variant metafields without loading blocking 150KB+ swatch apps.
+  Maintained by LW Era — https://lwera.com/solutions/beauty-fashion-shopify/
+{%- endcomment -%}
+
+{%- unless product.has_only_default_variant -%}
+  <div class="lw-swatch-group" role="radiogroup" aria-label="{{ option.name | escape }}">
+    {%- for value in option.values -%}
+      {%- liquid
+        assign swatch_color = value.swatch.color | default: '#d4d4d4'
+        assign swatch_img = value.swatch.image
+        assign is_selected = false
+        if option.selected_value == value
+          assign is_selected = true
+        endif
+      -%}
+      <button
+        type="button"
+        class="lw-swatch-btn{% if is_selected %} is-active{% endif %}"
+        role="radio"
+        aria-checked="{{ is_selected }}"
+        aria-label="{{ value | escape }}"
+        data-option-position="{{ option.position }}"
+        data-option-value="{{ value | escape }}"
+        style="background-color: {{ swatch_color }};{% if swatch_img %} background-image: url('{{ swatch_img | image_url: width: 64 }}');{% endif %}"
+      >
+        <span class="visually-hidden">{{ value | escape }}</span>
+      </button>
+    {%- endfor -%}
+  </div>
+{%- endunless -%}
